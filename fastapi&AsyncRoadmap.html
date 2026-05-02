@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FastAPI Mastery — From Zero to God Level</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #16161f;
+    --border: #1e1e2e;
+    --accent: #00ff88;
+    --accent2: #7c3aed;
+    --accent3: #f59e0b;
+    --accent4: #ef4444;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+
+- { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: ‘Syne’, sans-serif;
+line-height: 1.6;
+overflow-x: hidden;
+}
+
+/* HEADER */
+.hero {
+position: relative;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+text-align: center;
+padding: 4rem 2rem;
+overflow: hidden;
+}
+
+.hero::before {
+content: ‘’;
+position: absolute;
+inset: 0;
+background:
+radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0,255,136,0.08) 0%, transparent 60%),
+radial-gradient(ellipse 60% 40% at 80% 100%, rgba(124,58,237,0.1) 0%, transparent 60%);
+pointer-events: none;
+}
+
+.grid-bg {
+position: absolute;
+inset: 0;
+background-image:
+linear-gradient(rgba(0,255,136,0.04) 1px, transparent 1px),
+linear-gradient(90deg, rgba(0,255,136,0.04) 1px, transparent 1px);
+background-size: 60px 60px;
+mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 30%, transparent 100%);
+}
+
+.badge {
+display: inline-flex;
+align-items: center;
+gap: 0.5rem;
+background: rgba(0,255,136,0.1);
+border: 1px solid rgba(0,255,136,0.3);
+color: var(–accent);
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+padding: 0.35rem 0.8rem;
+border-radius: 2px;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+margin-bottom: 2rem;
+}
+
+.hero h1 {
+font-size: clamp(3rem, 8vw, 7rem);
+font-weight: 800;
+line-height: 0.95;
+letter-spacing: -0.03em;
+margin-bottom: 1.5rem;
+}
+
+.hero h1 .line1 { display: block; color: var(–text); }
+.hero h1 .line2 {
+display: block;
+color: var(–accent);
+font-family: ‘Instrument Serif’, serif;
+font-style: italic;
+font-weight: 400;
+}
+
+.hero p {
+max-width: 600px;
+color: var(–muted);
+font-size: 1.1rem;
+font-weight: 400;
+margin-bottom: 3rem;
+}
+
+.hero-stats {
+display: flex;
+gap: 3rem;
+flex-wrap: wrap;
+justify-content: center;
+}
+
+.stat {
+text-align: center;
+}
+.stat-num {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 2rem;
+font-weight: 700;
+color: var(–accent);
+}
+.stat-label {
+font-size: 0.75rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+}
+
+.scroll-hint {
+position: absolute;
+bottom: 2rem;
+left: 50%;
+transform: translateX(-50%);
+display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0.5rem;
+color: var(–muted);
+font-size: 0.7rem;
+letter-spacing: 0.15em;
+text-transform: uppercase;
+font-family: ‘JetBrains Mono’, monospace;
+animation: bounce 2s infinite;
+}
+.scroll-hint::after {
+content: ‘’;
+width: 1px;
+height: 40px;
+background: linear-gradient(to bottom, var(–muted), transparent);
+}
+
+@keyframes bounce {
+0%, 100% { transform: translateX(-50%) translateY(0); }
+50% { transform: translateX(-50%) translateY(6px); }
+}
+
+/* MAIN LAYOUT */
+.container { max-width: 1400px; margin: 0 auto; padding: 0 2rem; }
+
+/* SECTION */
+section { padding: 6rem 0; }
+
+.section-label {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+color: var(–accent);
+letter-spacing: 0.2em;
+text-transform: uppercase;
+margin-bottom: 1rem;
+}
+
+.section-title {
+font-size: clamp(1.8rem, 4vw, 3rem);
+font-weight: 800;
+line-height: 1.1;
+margin-bottom: 1.5rem;
+letter-spacing: -0.02em;
+}
+
+/* COURSE MODULES */
+.modules-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+gap: 1.5rem;
+margin-top: 3rem;
+}
+
+.module-card {
+background: var(–surface);
+border: 1px solid var(–border);
+border-radius: 4px;
+overflow: hidden;
+transition: border-color 0.2s, transform 0.2s;
+cursor: pointer;
+}
+
+.module-card:hover {
+border-color: var(–accent);
+transform: translateY(-2px);
+}
+
+.module-header {
+padding: 1.5rem;
+border-bottom: 1px solid var(–border);
+display: flex;
+align-items: flex-start;
+gap: 1rem;
+}
+
+.module-number {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+color: var(–accent);
+background: rgba(0,255,136,0.1);
+border: 1px solid rgba(0,255,136,0.2);
+padding: 0.2rem 0.5rem;
+border-radius: 2px;
+white-space: nowrap;
+letter-spacing: 0.1em;
+}
+
+.module-title {
+font-size: 1rem;
+font-weight: 700;
+color: var(–text);
+line-height: 1.3;
+}
+
+.module-subtitle {
+font-size: 0.8rem;
+color: var(–muted);
+margin-top: 0.25rem;
+font-family: ‘JetBrains Mono’, monospace;
+}
+
+.module-body { padding: 1.5rem; }
+
+.module-topics {
+list-style: none;
+display: flex;
+flex-direction: column;
+gap: 0.5rem;
+}
+
+.module-topics li {
+font-size: 0.85rem;
+color: var(–muted);
+display: flex;
+align-items: flex-start;
+gap: 0.6rem;
+line-height: 1.4;
+}
+
+.module-topics li::before {
+content: ‘→’;
+color: var(–accent);
+font-family: ‘JetBrains Mono’, monospace;
+flex-shrink: 0;
+margin-top: 0.05rem;
+}
+
+.module-footer {
+padding: 1rem 1.5rem;
+background: var(–surface2);
+border-top: 1px solid var(–border);
+display: flex;
+align-items: center;
+justify-content: space-between;
+}
+
+.level-badge {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+letter-spacing: 0.1em;
+text-transform: uppercase;
+padding: 0.2rem 0.6rem;
+border-radius: 2px;
+}
+.level-beginner { color: #22c55e; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); }
+.level-intermediate { color: var(–accent3); background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+.level-advanced { color: var(–accent4); background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); }
+.level-god { color: var(–accent2); background: rgba(124,58,237,0.1); border: 1px solid rgba(124,58,237,0.2); }
+
+.topic-count {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+color: var(–muted);
+}
+
+/* CODE BLOCKS */
+.code-section { padding: 6rem 0; background: var(–surface); }
+
+.code-block {
+background: var(–code-bg);
+border: 1px solid var(–border);
+border-radius: 4px;
+overflow: hidden;
+margin: 1.5rem 0;
+}
+
+.code-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 0.75rem 1.25rem;
+background: rgba(255,255,255,0.03);
+border-bottom: 1px solid var(–border);
+}
+
+.code-filename {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.75rem;
+color: var(–accent);
+}
+
+.code-lang {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.65rem;
+color: var(–muted);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+}
+
+pre {
+padding: 1.5rem;
+overflow-x: auto;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.8rem;
+line-height: 1.7;
+color: #cdd6f4;
+}
+
+.kw { color: #cba6f7; }
+.fn { color: #89b4fa; }
+.str { color: #a6e3a1; }
+.cm { color: #585b70; font-style: italic; }
+.num { color: #fab387; }
+.cls { color: #f9e2af; }
+.dec { color: #89dceb; }
+.var { color: #cdd6f4; }
+
+/* FOLDER STRUCTURE */
+.folder-tree {
+background: var(–code-bg);
+border: 1px solid var(–border);
+border-radius: 4px;
+padding: 2rem;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.8rem;
+line-height: 2;
+overflow-x: auto;
+}
+
+.tree-folder { color: #89b4fa; }
+.tree-file { color: #cdd6f4; }
+.tree-py { color: #a6e3a1; }
+.tree-toml { color: #fab387; }
+.tree-md { color: #cba6f7; }
+.tree-comment { color: #585b70; font-style: italic; }
+.tree-env { color: var(–accent3); }
+
+/* PATH */
+.learning-path {
+position: relative;
+margin-top: 4rem;
+}
+
+.path-line {
+position: absolute;
+left: 24px;
+top: 0;
+bottom: 0;
+width: 1px;
+background: linear-gradient(to bottom, var(–accent), var(–accent2), var(–accent4));
+opacity: 0.4;
+}
+
+.path-item {
+display: flex;
+gap: 2rem;
+margin-bottom: 3rem;
+padding-left: 0;
+position: relative;
+}
+
+.path-dot {
+width: 48px;
+height: 48px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.7rem;
+font-weight: 700;
+flex-shrink: 0;
+border: 2px solid;
+position: relative;
+z-index: 1;
+background: var(–bg);
+}
+
+.path-dot.green { border-color: #22c55e; color: #22c55e; }
+.path-dot.yellow { border-color: var(–accent3); color: var(–accent3); }
+.path-dot.red { border-color: var(–accent4); color: var(–accent4); }
+.path-dot.purple { border-color: var(–accent2); color: var(–accent2); }
+
+.path-content { flex: 1; padding-top: 0.75rem; }
+.path-content h3 {
+font-size: 1.1rem;
+font-weight: 700;
+margin-bottom: 0.5rem;
+}
+.path-content p {
+font-size: 0.85rem;
+color: var(–muted);
+line-height: 1.6;
+}
+
+/* TABS */
+.tabs { display: flex; gap: 0; border-bottom: 1px solid var(–border); margin-bottom: 0; }
+.tab {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.75rem;
+padding: 0.75rem 1.25rem;
+color: var(–muted);
+cursor: pointer;
+border-bottom: 2px solid transparent;
+transition: all 0.15s;
+text-transform: uppercase;
+letter-spacing: 0.08em;
+background: none;
+border-top: none;
+border-left: none;
+border-right: none;
+}
+.tab.active { color: var(–accent); border-bottom-color: var(–accent); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+/* HEXAGONAL PREVIEW */
+.hex-section {
+background: linear-gradient(135deg, rgba(124,58,237,0.05), rgba(0,255,136,0.03));
+border: 1px solid rgba(124,58,237,0.2);
+border-radius: 4px;
+padding: 3rem;
+margin-top: 3rem;
+}
+
+.hex-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+gap: 1px;
+background: var(–border);
+border: 1px solid var(–border);
+margin-top: 2rem;
+}
+
+.hex-cell {
+background: var(–surface);
+padding: 1.5rem;
+text-align: center;
+}
+
+.hex-icon {
+font-size: 1.5rem;
+margin-bottom: 0.75rem;
+}
+
+.hex-name {
+font-size: 0.75rem;
+font-weight: 700;
+text-transform: uppercase;
+letter-spacing: 0.1em;
+color: var(–text);
+margin-bottom: 0.35rem;
+}
+
+.hex-desc {
+font-size: 0.7rem;
+color: var(–muted);
+font-family: ‘JetBrains Mono’, monospace;
+}
+
+/* DIVIDER */
+.divider {
+height: 1px;
+background: linear-gradient(to right, transparent, var(–border), transparent);
+margin: 0;
+}
+
+/* FOOTER */
+footer {
+padding: 4rem 0;
+text-align: center;
+border-top: 1px solid var(–border);
+}
+
+footer p {
+font-family: ‘JetBrains Mono’, monospace;
+font-size: 0.75rem;
+color: var(–muted);
+}
+
+footer .accent { color: var(–accent); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+.modules-grid { grid-template-columns: 1fr; }
+.hero-stats { gap: 2rem; }
+}
+
+/* HIGHLIGHT BOXES */
+.callout {
+border-left: 3px solid var(–accent);
+background: rgba(0,255,136,0.05);
+padding: 1rem 1.5rem;
+margin: 1.5rem 0;
+font-size: 0.9rem;
+}
+
+.callout.warning {
+border-color: var(–accent3);
+background: rgba(245,158,11,0.05);
+}
+
+.callout.info {
+border-color: var(–accent2);
+background: rgba(124,58,237,0.05);
+}
+
+.callout-title {
+font-weight: 700;
+font-size: 0.75rem;
+text-transform: uppercase;
+letter-spacing: 0.1em;
+margin-bottom: 0.5rem;
+font-family: ‘JetBrains Mono’, monospace;
+color: var(–accent);
+}
+
+.callout.warning .callout-title { color: var(–accent3); }
+.callout.info .callout-title { color: var(–accent2); }
+</style>
+
+</head>
+<body>
+
+<!-- HERO -->
+
+<div class="hero">
+  <div class="grid-bg"></div>
+  <div class="badge">⚡ Complete Mastery Curriculum · 2025</div>
+  <h1>
+    <span class="line1">FastAPI &amp; Async</span>
+    <span class="line2">from zero to god level</span>
+  </h1>
+  <p>A deep, uncompromising course through Python async internals, FastAPI architecture, production patterns, and the hexagonal architecture transformation.</p>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">12</div>
+      <div class="stat-label">Modules</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">4</div>
+      <div class="stat-label">Levels</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Depth</div>
+    </div>
+  </div>
+  <div class="scroll-hint">scroll</div>
+</div>
+
+<!-- LEARNING PATH -->
+
+<section>
+  <div class="container">
+    <div class="section-label">// curriculum overview</div>
+    <h2 class="section-title">Your Mastery Journey</h2>
+    <p style="color: var(--muted); max-width: 700px;">Four progressive phases. Each phase builds on the last. Don't skip — every phase reveals why the next one exists.</p>
+
+```
+<div class="learning-path">
+  <div class="path-line"></div>
+
+  <div class="path-item">
+    <div class="path-dot green">01</div>
+    <div class="path-content">
+      <h3 style="color: #22c55e;">Foundation — Python Async Internals</h3>
+      <p>Event loops, coroutines, Tasks, futures — the real machinery. Understand what <code style="color:var(--accent); font-family: JetBrains Mono, monospace">async/await</code> compiles to. Learn asyncio from CPython's perspective, not just API usage.</p>
+    </div>
+  </div>
+
+  <div class="path-item">
+    <div class="path-dot yellow">02</div>
+    <div class="path-content">
+      <h3 style="color: var(--accent3);">Intermediate — FastAPI Architecture</h3>
+      <p>Routing, dependency injection, middleware, OpenAPI generation, Pydantic v2 deep dive, background tasks, WebSockets, streaming. Build real production APIs.</p>
+    </div>
+  </div>
+
+  <div class="path-item">
+    <div class="path-dot red">03</div>
+    <div class="path-content">
+      <h3 style="color: var(--accent4);">Advanced — Production Systems</h3>
+      <p>Auth systems (OAuth2/JWT), async databases (SQLAlchemy 2.0, asyncpg), caching (Redis), message queues (Celery/RQ), task scheduling, observability, testing at scale.</p>
+    </div>
+  </div>
+
+  <div class="path-item">
+    <div class="path-dot purple">04</div>
+    <div class="path-content">
+      <h3 style="color: var(--accent2);">God Level — Hexagonal Architecture</h3>
+      <p>Ports & Adapters, DDD aggregates, CQRS, Event Sourcing, Clean Architecture transformation. Make FastAPI the delivery mechanism, not the application.</p>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MODULES -->
+
+<section>
+  <div class="container">
+    <div class="section-label">// module breakdown</div>
+    <h2 class="section-title">12 Deep Modules</h2>
+
+```
+<div class="modules-grid">
+
+  <!-- MODULE 1 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-01</div>
+      <div>
+        <div class="module-title">Python Concurrency Model &amp; Async Internals</div>
+        <div class="module-subtitle">event loop · coroutines · cpython</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>The GIL, threads, processes — when each wins</li>
+        <li>Generator protocol → coroutines → async/await desugaring</li>
+        <li>Event loop internals: selectors, I/O polling (epoll/kqueue)</li>
+        <li>Tasks vs coroutines vs futures — the object model</li>
+        <li>asyncio.gather, asyncio.wait, TaskGroup (Python 3.11+)</li>
+        <li>Cancellation, timeouts, shields</li>
+        <li>Running sync code in thread/process pools correctly</li>
+        <li>uvloop — drop-in faster event loop</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-beginner">Beginner</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 2 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-02</div>
+      <div>
+        <div class="module-title">FastAPI Architecture &amp; ASGI Deep Dive</div>
+        <div class="module-subtitle">starlette · asgi · routing</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>ASGI protocol: scope, receive, send — raw implementation</li>
+        <li>Starlette as FastAPI's foundation — what FastAPI adds</li>
+        <li>Request lifecycle: how a request flows end-to-end</li>
+        <li>Router, APIRouter, mounts, sub-applications</li>
+        <li>Path parameters, query params, body — parsing internals</li>
+        <li>Response classes: JSONResponse, StreamingResponse, FileResponse</li>
+        <li>Status codes, custom headers, cookies</li>
+        <li>OpenAPI schema generation mechanics</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-beginner">Beginner</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 3 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-03</div>
+      <div>
+        <div class="module-title">Pydantic v2 Mastery</div>
+        <div class="module-subtitle">validation · serialization · models</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>BaseModel internals — model_fields, __pydantic_core_schema__</li>
+        <li>Field validators: @field_validator, @model_validator</li>
+        <li>Custom types, annotated types, TypeAdapters</li>
+        <li>Discriminated unions, recursive models</li>
+        <li>model_config: strict mode, populate_by_name, etc.</li>
+        <li>Serialization: model_dump, model_dump_json, custom serializers</li>
+        <li>Performance: pydantic-core (Rust) vs v1 comparison</li>
+        <li>FastAPI integration: request/response model patterns</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-intermediate">Intermediate</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 4 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-04</div>
+      <div>
+        <div class="module-title">Dependency Injection System</div>
+        <div class="module-subtitle">depends · overrides · lifespan</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>DI internals — how FastAPI resolves dependency graphs</li>
+        <li>Generator dependencies (yield) for resource management</li>
+        <li>Async dependencies and their lifecycle</li>
+        <li>Class-based dependencies with __call__</li>
+        <li>Nested/chained dependency graphs</li>
+        <li>Dependency overrides for testing</li>
+        <li>Lifespan context managers (startup/shutdown)</li>
+        <li>Scoped dependencies: request, session, application</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-intermediate">Intermediate</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 5 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-05</div>
+      <div>
+        <div class="module-title">Middleware, Security &amp; Auth</div>
+        <div class="module-subtitle">jwt · oauth2 · middleware stack</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>Middleware execution order and the ASGI chain</li>
+        <li>Custom middleware: class-based and function-based</li>
+        <li>CORS, TrustedHost, HTTPSRedirect middleware</li>
+        <li>OAuth2 with Password + Bearer tokens</li>
+        <li>JWT: signing, verifying, refresh token rotation</li>
+        <li>API Key auth, Basic auth</li>
+        <li>Security scopes and role-based access control</li>
+        <li>Rate limiting middleware (slowapi / custom)</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-intermediate">Intermediate</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 6 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-06</div>
+      <div>
+        <div class="module-title">Async Databases &amp; SQLAlchemy 2.0</div>
+        <div class="module-subtitle">asyncpg · orm · migrations</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>SQLAlchemy 2.0 async engine, async session</li>
+        <li>Connection pooling internals and tuning</li>
+        <li>Declarative models, relationships, lazy vs eager loading</li>
+        <li>Repository pattern with async sessions</li>
+        <li>Alembic migrations with async engines</li>
+        <li>asyncpg directly — raw performance queries</li>
+        <li>Tortoise ORM as alternative</li>
+        <li>N+1 problem detection and solutions</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-intermediate">Intermediate</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 7 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-07</div>
+      <div>
+        <div class="module-title">WebSockets, SSE &amp; Streaming</div>
+        <div class="module-subtitle">realtime · sse · streaming</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>WebSocket protocol internals — framing, opcodes</li>
+        <li>FastAPI WebSocket endpoint lifecycle</li>
+        <li>ConnectionManager pattern for broadcast</li>
+        <li>Server-Sent Events (SSE) with StreamingResponse</li>
+        <li>Streaming LLM responses (token-by-token)</li>
+        <li>Background tasks vs async tasks — which to use</li>
+        <li>WebSocket authentication strategies</li>
+        <li>Pub/Sub with Redis for multi-worker WebSocket</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-advanced">Advanced</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 8 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-08</div>
+      <div>
+        <div class="module-title">Caching, Background Jobs &amp; Queues</div>
+        <div class="module-subtitle">redis · celery · arq</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>Redis with aioredis/redis-py async — patterns</li>
+        <li>Cache-aside, write-through, cache invalidation strategies</li>
+        <li>FastAPI BackgroundTasks — limitations</li>
+        <li>Celery with FastAPI — integration patterns</li>
+        <li>ARQ — async job queue (Redis-backed)</li>
+        <li>Task result tracking and progress reporting via SSE</li>
+        <li>Cron-style scheduling with APScheduler</li>
+        <li>Idempotency keys for safe retries</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-advanced">Advanced</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 9 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-09</div>
+      <div>
+        <div class="module-title">Testing FastAPI at Scale</div>
+        <div class="module-subtitle">pytest-asyncio · httpx · testcontainers</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>pytest-asyncio setup: asyncio_mode, event_loop fixtures</li>
+        <li>AsyncClient (httpx) vs TestClient — when to use each</li>
+        <li>Fixture architecture: db, app, client, auth</li>
+        <li>Dependency overrides for mocking</li>
+        <li>Testcontainers for real Postgres/Redis in tests</li>
+        <li>Factory Boy + async factories</li>
+        <li>Contract testing with Schemathesis</li>
+        <li>Performance testing with Locust</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-advanced">Advanced</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 10 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-10</div>
+      <div>
+        <div class="module-title">Observability &amp; Production Ops</div>
+        <div class="module-subtitle">opentelemetry · prometheus · structlog</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>Structured logging with structlog — JSON logs</li>
+        <li>OpenTelemetry tracing — auto and manual instrumentation</li>
+        <li>Prometheus metrics with prometheus-fastapi-instrumentator</li>
+        <li>Health check endpoints — liveness vs readiness</li>
+        <li>Graceful shutdown handling in async apps</li>
+        <li>Docker, multi-stage builds, uvicorn + gunicorn</li>
+        <li>Kubernetes deployment — probes, replicas, rolling updates</li>
+        <li>Exception handling middleware and error reporting (Sentry)</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-advanced">Advanced</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 11 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-11</div>
+      <div>
+        <div class="module-title">Hexagonal Architecture Transformation</div>
+        <div class="module-subtitle">ports · adapters · ddd</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>Hexagonal Architecture: core concepts &amp; mental model</li>
+        <li>Domain layer — pure Python, zero framework deps</li>
+        <li>Application layer — use cases / command handlers</li>
+        <li>Ports — abstract interfaces (ABC / Protocol)</li>
+        <li>Adapters — FastAPI as HTTP adapter, SQLAlchemy as DB adapter</li>
+        <li>Dependency inversion: wiring it all together</li>
+        <li>DDD: Aggregates, Value Objects, Domain Events</li>
+        <li>Testing: domain logic isolated from infrastructure</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-god">God Level</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+  <!-- MODULE 12 -->
+  <div class="module-card">
+    <div class="module-header">
+      <div class="module-number">MOD-12</div>
+      <div>
+        <div class="module-title">CQRS, Event Sourcing &amp; Microservices</div>
+        <div class="module-subtitle">cqrs · kafka · event sourcing</div>
+      </div>
+    </div>
+    <div class="module-body">
+      <ul class="module-topics">
+        <li>CQRS: separating command and query models</li>
+        <li>Mediator pattern with python-clean-architecture</li>
+        <li>Event Sourcing: append-only event log, projections</li>
+        <li>Outbox pattern for reliable event publishing</li>
+        <li>Kafka with aiokafka — producing and consuming</li>
+        <li>Saga pattern for distributed transactions</li>
+        <li>API Gateway pattern with FastAPI</li>
+        <li>Service mesh, circuit breaker (tenacity)</li>
+      </ul>
+    </div>
+    <div class="module-footer">
+      <span class="level-badge level-god">God Level</span>
+      <span class="topic-count">8 topics</span>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOLDER STRUCTURE -->
+
+<section class="code-section">
+  <div class="container">
+    <div class="section-label">// project structure</div>
+    <h2 class="section-title">Canonical Folder Structure</h2>
+    <p style="color: var(--muted); max-width: 700px; margin-bottom: 2rem;">Start with this structure. It naturally evolves into Hexagonal Architecture. Every folder has a clear job. Nothing lives in the wrong place.</p>
+
+```
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+
+  <!-- Phase 1: Standard FastAPI -->
+  <div>
+    <div class="callout">
+      <div class="callout-title">Phase 1 · Standard FastAPI App</div>
+      Use this when learning modules 1–10. Clean, testable, production-ready.
+    </div>
+    <div class="folder-tree">
+```
+
+<span class="tree-folder">my_api/</span>
+├── <span class="tree-folder">app/</span>
+│   ├── <span class="tree-py">**init**.py</span>
+│   ├── <span class="tree-py">main.py</span>             <span class="tree-comment"># app factory</span>
+│   ├── <span class="tree-py">config.py</span>           <span class="tree-comment"># settings (pydantic)</span>
+│   │
+│   ├── <span class="tree-folder">api/</span>             <span class="tree-comment"># HTTP layer only</span>
+│   │   ├── <span class="tree-folder">v1/</span>
+│   │   │   ├── <span class="tree-py">**init**.py</span>
+│   │   │   ├── <span class="tree-py">router.py</span>       <span class="tree-comment"># include all routers</span>
+│   │   │   ├── <span class="tree-py">users.py</span>        <span class="tree-comment"># route handlers</span>
+│   │   │   ├── <span class="tree-py">items.py</span>
+│   │   │   └── <span class="tree-py">auth.py</span>
+│   │   └── <span class="tree-py">deps.py</span>         <span class="tree-comment"># shared dependencies</span>
+│   │
+│   ├── <span class="tree-folder">core/</span>            <span class="tree-comment"># framework config</span>
+│   │   ├── <span class="tree-py">security.py</span>     <span class="tree-comment"># jwt, hashing</span>
+│   │   ├── <span class="tree-py">middleware.py</span>    <span class="tree-comment"># custom middleware</span>
+│   │   └── <span class="tree-py">lifespan.py</span>     <span class="tree-comment"># startup/shutdown</span>
+│   │
+│   ├── <span class="tree-folder">models/</span>          <span class="tree-comment"># SQLAlchemy ORM models</span>
+│   │   ├── <span class="tree-py">base.py</span>
+│   │   ├── <span class="tree-py">user.py</span>
+│   │   └── <span class="tree-py">item.py</span>
+│   │
+│   ├── <span class="tree-folder">schemas/</span>         <span class="tree-comment"># Pydantic request/response</span>
+│   │   ├── <span class="tree-py">user.py</span>         <span class="tree-comment"># UserCreate, UserRead</span>
+│   │   └── <span class="tree-py">item.py</span>
+│   │
+│   ├── <span class="tree-folder">services/</span>        <span class="tree-comment"># business logic</span>
+│   │   ├── <span class="tree-py">user_service.py</span>
+│   │   └── <span class="tree-py">item_service.py</span>
+│   │
+│   ├── <span class="tree-folder">repositories/</span>    <span class="tree-comment"># data access</span>
+│   │   ├── <span class="tree-py">base.py</span>         <span class="tree-comment"># generic CRUD</span>
+│   │   ├── <span class="tree-py">user_repo.py</span>
+│   │   └── <span class="tree-py">item_repo.py</span>
+│   │
+│   └── <span class="tree-folder">db/</span>
+│       ├── <span class="tree-py">session.py</span>      <span class="tree-comment"># async engine setup</span>
+│       └── <span class="tree-py">base.py</span>         <span class="tree-comment"># import all models</span>
+│
+├── <span class="tree-folder">tests/</span>
+│   ├── <span class="tree-py">conftest.py</span>         <span class="tree-comment"># fixtures</span>
+│   ├── <span class="tree-folder">unit/</span>
+│   ├── <span class="tree-folder">integration/</span>
+│   └── <span class="tree-folder">e2e/</span>
+│
+├── <span class="tree-folder">migrations/</span>          <span class="tree-comment"># alembic</span>
+│   └── <span class="tree-folder">versions/</span>
+│
+├── <span class="tree-env">.env</span>
+├── <span class="tree-env">.env.example</span>
+├── <span class="tree-toml">pyproject.toml</span>
+├── <span class="tree-toml">alembic.ini</span>
+└── <span class="tree-md">README.md</span>
+</div>
+</div>
+
+```
+  <!-- Phase 2: Hexagonal -->
+  <div>
+    <div class="callout info">
+      <div class="callout-title">Phase 2 · Hexagonal Architecture</div>
+      Module 11+ transformation. FastAPI becomes just one adapter among many.
+    </div>
+    <div class="folder-tree">
+```
+
+<span class="tree-folder">my_api/</span>
+├── <span class="tree-folder">src/</span>
+│   │
+│   ├── <span class="tree-folder">domain/</span>          <span class="tree-comment"># pure Python, NO imports outside</span>
+│   │   ├── <span class="tree-folder">user/</span>
+│   │   │   ├── <span class="tree-py">aggregate.py</span>    <span class="tree-comment"># User aggregate root</span>
+│   │   │   ├── <span class="tree-py">value_objects.py</span> <span class="tree-comment"># Email, UserId</span>
+│   │   │   ├── <span class="tree-py">events.py</span>       <span class="tree-comment"># UserCreated, UserUpdated</span>
+│   │   │   └── <span class="tree-py">exceptions.py</span>   <span class="tree-comment"># domain exceptions</span>
+│   │   └── <span class="tree-folder">item/</span>
+│   │       └── <span class="tree-py">aggregate.py</span>
+│   │
+│   ├── <span class="tree-folder">application/</span>     <span class="tree-comment"># use cases / commands / queries</span>
+│   │   ├── <span class="tree-folder">ports/</span>          <span class="tree-comment"># abstract interfaces (Protocol)</span>
+│   │   │   ├── <span class="tree-py">user_repository.py</span>
+│   │   │   ├── <span class="tree-py">email_service.py</span>
+│   │   │   └── <span class="tree-py">unit_of_work.py</span>
+│   │   ├── <span class="tree-folder">commands/</span>       <span class="tree-comment"># write side</span>
+│   │   │   ├── <span class="tree-py">create_user.py</span>  <span class="tree-comment"># command + handler</span>
+│   │   │   └── <span class="tree-py">update_user.py</span>
+│   │   ├── <span class="tree-folder">queries/</span>        <span class="tree-comment"># read side (CQRS)</span>
+│   │   │   └── <span class="tree-py">get_user.py</span>
+│   │   └── <span class="tree-py">event_bus.py</span>    <span class="tree-comment"># domain event dispatch</span>
+│   │
+│   ├── <span class="tree-folder">adapters/</span>        <span class="tree-comment"># concrete implementations</span>
+│   │   ├── <span class="tree-folder">inbound/</span>        <span class="tree-comment"># driving adapters</span>
+│   │   │   ├── <span class="tree-folder">http/</span>          <span class="tree-comment"># FastAPI = just one adapter</span>
+│   │   │   │   ├── <span class="tree-py">main.py</span>
+│   │   │   │   ├── <span class="tree-folder">routers/</span>
+│   │   │   │   └── <span class="tree-folder">schemas/</span>    <span class="tree-comment"># HTTP DTOs only</span>
+│   │   │   └── <span class="tree-folder">cli/</span>           <span class="tree-comment"># Typer CLI adapter</span>
+│   │   │       └── <span class="tree-py">commands.py</span>
+│   │   └── <span class="tree-folder">outbound/</span>       <span class="tree-comment"># driven adapters</span>
+│   │       ├── <span class="tree-folder">persistence/</span>   <span class="tree-comment"># SQLAlchemy adapter</span>
+│   │       │   ├── <span class="tree-py">models.py</span>
+│   │       │   └── <span class="tree-py">user_repo.py</span>
+│   │       ├── <span class="tree-folder">cache/</span>         <span class="tree-comment"># Redis adapter</span>
+│   │       └── <span class="tree-folder">email/</span>         <span class="tree-comment"># SMTP adapter</span>
+│   │
+│   └── <span class="tree-folder">bootstrap/</span>       <span class="tree-comment"># DI wiring</span>
+│       ├── <span class="tree-py">container.py</span>    <span class="tree-comment"># dependency container</span>
+│       └── <span class="tree-py">settings.py</span>
+│
+├── <span class="tree-folder">tests/</span>
+│   ├── <span class="tree-folder">domain/</span>          <span class="tree-comment"># pure unit tests, no mocks</span>
+│   ├── <span class="tree-folder">application/</span>     <span class="tree-comment"># mock ports</span>
+│   ├── <span class="tree-folder">adapters/</span>        <span class="tree-comment"># integration tests</span>
+│   └── <span class="tree-py">conftest.py</span>
+│
+├── <span class="tree-toml">pyproject.toml</span>
+└── <span class="tree-md">README.md</span>
+</div>
+</div>
+</div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CODE EXAMPLES -->
+
+<section>
+  <div class="container">
+    <div class="section-label">// code examples</div>
+    <h2 class="section-title">Critical Code Patterns</h2>
+    <p style="color: var(--muted); max-width: 600px; margin-bottom: 2rem;">The exact patterns you need to internalize — from async internals to hexagonal ports.</p>
+
+```
+<!-- TABS -->
+<div style="background: var(--surface); border: 1px solid var(--border); border-radius: 4px; overflow: hidden;">
+  <div class="tabs" id="codeTabs">
+    <button class="tab active" onclick="showTab('async')">Async Internals</button>
+    <button class="tab" onclick="showTab('app')">App Factory</button>
+    <button class="tab" onclick="showTab('deps')">Dependencies</button>
+    <button class="tab" onclick="showTab('db')">Async DB</button>
+    <button class="tab" onclick="showTab('hex')">Hexagonal Port</button>
+  </div>
+
+  <!-- ASYNC TAB -->
+  <div class="tab-panel active" id="tab-async">
+    <div class="code-block" style="margin: 0; border: none; border-radius: 0; border-top: 1px solid var(--border);">
+      <div class="code-header">
+        <span class="code-filename">async_deep_dive.py</span>
+        <span class="code-lang">Python</span>
+      </div>
+      <pre><span class="cm"># ─── What async/await really is ───────────────────────────────────────
+```
+
+# async def creates a coroutine FUNCTION. Calling it gives a coroutine OBJECT.
+
+# The coroutine only runs when you await it (or schedule it as a Task).
+
+</span><span class="kw">import</span> asyncio
+<span class="kw">from</span> asyncio <span class="kw">import</span> TaskGroup
+
+<span class="cm"># 1. Basic coroutine — not running yet</span>
+<span class="kw">async def</span> <span class="fn">fetch_data</span>(url: <span class="cls">str</span>) -> <span class="cls">dict</span>:
+<span class="kw">await</span> asyncio.sleep(<span class="num">1</span>)  <span class="cm"># yields control to event loop</span>
+<span class="kw">return</span> {<span class="str">“url”</span>: url, <span class="str">“data”</span>: <span class="str">”…”</span>}
+
+<span class="cm"># 2. Running concurrently — gather vs TaskGroup</span>
+<span class="kw">async def</span> <span class="fn">concurrent_example</span>():
+<span class="cm"># gather: run concurrently, collect results</span>
+results = <span class="kw">await</span> asyncio.gather(
+fetch_data(<span class="str">“https://api.a.com”</span>),
+fetch_data(<span class="str">“https://api.b.com”</span>),
+return_exceptions=<span class="cls">True</span>  <span class="cm"># don’t let one failure cancel all</span>
+)
+
+```
+<span class="cm"># TaskGroup (Python 3.11+): structured concurrency</span>
+<span class="kw">async with</span> TaskGroup() <span class="kw">as</span> tg:
+    task_a = tg.create_task(fetch_data(<span class="str">"https://api.a.com"</span>))
+    task_b = tg.create_task(fetch_data(<span class="str">"https://api.b.com"</span>))
+<span class="cm"># both tasks done here — exceptions propagate correctly</span>
+<span class="kw">return</span> task_a.result(), task_b.result()
+```
+
+<span class="cm"># 3. Running CPU-bound sync code without blocking event loop</span>
+<span class="kw">import</span> functools
+<span class="kw">from</span> concurrent.futures <span class="kw">import</span> ProcessPoolExecutor
+
+<span class="dec">_pool</span> = ProcessPoolExecutor()
+
+<span class="kw">def</span> <span class="fn">cpu_heavy</span>(n: <span class="cls">int</span>) -> <span class="cls">int</span>:
+<span class="kw">return</span> sum(i * i <span class="kw">for</span> i <span class="kw">in</span> range(n))
+
+<span class="kw">async def</span> <span class="fn">run_cpu_bound</span>(n: <span class="cls">int</span>) -> <span class="cls">int</span>:
+loop = asyncio.get_running_loop()
+<span class="kw">return await</span> loop.run_in_executor(<span class="dec">_pool</span>, cpu_heavy, n)
+
+<span class="cm"># 4. Cancellation and timeouts — critical for production</span>
+<span class="kw">async def</span> <span class="fn">with_timeout</span>():
+<span class="kw">try</span>:
+result = <span class="kw">await</span> asyncio.wait_for(
+fetch_data(<span class="str">“https://slow-api.com”</span>),
+timeout=<span class="num">2.0</span>
+)
+<span class="kw">except</span> asyncio.TimeoutError:
+<span class="kw">return</span> {<span class="str">“error”</span>: <span class="str">“timeout”</span>}
+
+<span class="cm"># 5. Semaphore — limit concurrency (prevent thundering herd)</span>
+<span class="dec">_sem</span> = asyncio.Semaphore(<span class="num">10</span>)  <span class="cm"># max 10 concurrent requests</span>
+
+<span class="kw">async def</span> <span class="fn">rate_limited_fetch</span>(url: <span class="cls">str</span>):
+<span class="kw">async with</span> <span class="dec">_sem</span>:
+<span class="kw">return await</span> fetch_data(url)</pre>
+</div>
+</div>
+
+```
+  <!-- APP TAB -->
+  <div class="tab-panel" id="tab-app">
+    <div class="code-block" style="margin: 0; border: none; border-radius: 0; border-top: 1px solid var(--border);">
+      <div class="code-header">
+        <span class="code-filename">app/main.py</span>
+        <span class="code-lang">Python</span>
+      </div>
+      <pre><span class="kw">from</span> contextlib <span class="kw">import</span> asynccontextmanager
+```
+
+<span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI
+<span class="kw">from</span> fastapi.middleware.cors <span class="kw">import</span> CORSMiddleware
+
+<span class="kw">from</span> app.api.v1.router <span class="kw">import</span> api_router
+<span class="kw">from</span> app.core.config <span class="kw">import</span> settings
+<span class="kw">from</span> app.db.session <span class="kw">import</span> engine
+<span class="kw">from</span> app.core.middleware <span class="kw">import</span> RequestIDMiddleware, TimingMiddleware
+
+<span class="cm"># ─── Lifespan: replaces @app.on_event (deprecated) ────────────────────</span>
+<span class="dec">@asynccontextmanager</span>
+<span class="kw">async def</span> <span class="fn">lifespan</span>(app: <span class="cls">FastAPI</span>):
+<span class="cm"># STARTUP: runs before first request</span>
+<span class="kw">from</span> app.db.base <span class="kw">import</span> Base
+<span class="kw">async with</span> engine.begin() <span class="kw">as</span> conn:
+<span class="kw">await</span> conn.run_sync(Base.metadata.create_all)
+
+```
+<span class="cm"># Initialize Redis, warmup caches, etc.</span>
+app.state.redis = <span class="kw">await</span> create_redis_pool()
+
+<span class="kw">yield</span>  <span class="cm"># app is live here</span>
+
+<span class="cm"># SHUTDOWN: cleanup</span>
+<span class="kw">await</span> app.state.redis.close()
+<span class="kw">await</span> engine.dispose()
+```
+
+<span class="cm"># ─── App Factory ───────────────────────────────────────────────────────</span>
+<span class="kw">def</span> <span class="fn">create_app</span>() -> <span class="cls">FastAPI</span>:
+app = <span class="cls">FastAPI</span>(
+title=settings.PROJECT_NAME,
+version=<span class="str">“1.0.0”</span>,
+openapi_url=<span class="str">f”/api/v1/openapi.json”</span>,
+lifespan=lifespan,
+<span class="cm"># Generate_unique_id_function for better OpenAPI operation IDs</span>
+generate_unique_id_function=<span class="kw">lambda</span> route: <span class="str">f”{route.tags[0]}-{route.name}”</span>
+)
+
+```
+<span class="cm"># Middleware — ORDER MATTERS (outermost runs first on request)</span>
+app.add_middleware(TimingMiddleware)      <span class="cm"># innermost</span>
+app.add_middleware(RequestIDMiddleware)   <span class="cm"># middle</span>
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.CORS_ORIGINS,
+    allow_credentials=<span class="cls">True</span>,
+    allow_methods=[<span class="str">"*"</span>],
+    allow_headers=[<span class="str">"*"</span>],
+)  <span class="cm"># outermost</span>
+
+<span class="cm"># Routers</span>
+app.include_router(api_router, prefix=<span class="str">"/api/v1"</span>)
+
+<span class="kw">return</span> app
+```
+
+app = <span class="fn">create_app</span>()</pre>
+</div>
+</div>
+
+```
+  <!-- DEPS TAB -->
+  <div class="tab-panel" id="tab-deps">
+    <div class="code-block" style="margin: 0; border: none; border-radius: 0; border-top: 1px solid var(--border);">
+      <div class="code-header">
+        <span class="code-filename">app/api/deps.py</span>
+        <span class="code-lang">Python</span>
+      </div>
+      <pre><span class="kw">from</span> typing <span class="kw">import</span> Annotated, AsyncGenerator
+```
+
+<span class="kw">from</span> fastapi <span class="kw">import</span> Depends, HTTPException, status
+<span class="kw">from</span> fastapi.security <span class="kw">import</span> OAuth2PasswordBearer
+<span class="kw">from</span> sqlalchemy.ext.asyncio <span class="kw">import</span> AsyncSession
+
+<span class="kw">from</span> app.db.session <span class="kw">import</span> AsyncSessionLocal
+<span class="kw">from</span> app.core.security <span class="kw">import</span> decode_token
+<span class="kw">from</span> app.models.user <span class="kw">import</span> User
+<span class="kw">from</span> app.repositories.user_repo <span class="kw">import</span> UserRepository
+
+<span class="cm"># ─── DB Session Dependency (generator = auto cleanup) ─────────────────</span>
+<span class="kw">async def</span> <span class="fn">get_db</span>() -> AsyncGenerator[AsyncSession, <span class="cls">None</span>]:
+<span class="kw">async with</span> AsyncSessionLocal() <span class="kw">as</span> session:
+<span class="kw">async with</span> session.begin():  <span class="cm"># auto commit/rollback</span>
+<span class="kw">yield</span> session
+
+<span class="dec">DBSession</span> = Annotated[AsyncSession, Depends(get_db)]
+
+<span class="cm"># ─── Repository Dependencies ───────────────────────────────────────────</span>
+<span class="kw">async def</span> <span class="fn">get_user_repo</span>(db: DBSession) -> UserRepository:
+<span class="kw">return</span> UserRepository(db)
+
+<span class="dec">UserRepo</span> = Annotated[UserRepository, Depends(get_user_repo)]
+
+<span class="cm"># ─── Auth Dependencies ─────────────────────────────────────────────────</span>
+<span class="dec">oauth2_scheme</span> = OAuth2PasswordBearer(tokenUrl=<span class="str">”/api/v1/auth/token”</span>)
+
+<span class="kw">async def</span> <span class="fn">get_current_user</span>(
+token: Annotated[<span class="cls">str</span>, Depends(oauth2_scheme)],
+repo: UserRepo,
+) -> User:
+payload = decode_token(token)
+<span class="kw">if not</span> payload:
+<span class="kw">raise</span> HTTPException(
+status_code=status.HTTP_401_UNAUTHORIZED,
+detail=<span class="str">“Invalid credentials”</span>,
+headers={<span class="str">“WWW-Authenticate”</span>: <span class="str">“Bearer”</span>},
+)
+user = <span class="kw">await</span> repo.get_by_id(payload[<span class="str">“sub”</span>])
+<span class="kw">if not</span> user:
+<span class="kw">raise</span> HTTPException(status_code=<span class="num">404</span>, detail=<span class="str">“User not found”</span>)
+<span class="kw">return</span> user
+
+<span class="dec">CurrentUser</span> = Annotated[User, Depends(get_current_user)]
+
+<span class="cm"># Usage in route: def read_me(user: CurrentUser) — clean, type-safe</span></pre>
+</div>
+</div>
+
+```
+  <!-- DB TAB -->
+  <div class="tab-panel" id="tab-db">
+    <div class="code-block" style="margin: 0; border: none; border-radius: 0; border-top: 1px solid var(--border);">
+      <div class="code-header">
+        <span class="code-filename">app/repositories/base.py</span>
+        <span class="code-lang">Python</span>
+      </div>
+      <pre><span class="kw">from</span> typing <span class="kw">import</span> TypeVar, Generic, Type, Sequence
+```
+
+<span class="kw">from</span> sqlalchemy <span class="kw">import</span> select, func
+<span class="kw">from</span> sqlalchemy.ext.asyncio <span class="kw">import</span> AsyncSession
+
+<span class="kw">from</span> app.models.base <span class="kw">import</span> Base
+
+<span class="dec">ModelT</span> = TypeVar(<span class="str">“ModelT”</span>, bound=Base)
+
+<span class="kw">class</span> <span class="cls">BaseRepository</span>(Generic[ModelT]):
+<span class="str">””“Generic async repository — extend for each model.”””</span>
+
+```
+<span class="kw">def</span> <span class="fn">__init__</span>(self, model: Type[ModelT], session: AsyncSession):
+    self.model = model
+    self.session = session
+
+<span class="kw">async def</span> <span class="fn">get_by_id</span>(self, id: <span class="cls">int</span>) -> ModelT | <span class="cls">None</span>:
+    result = <span class="kw">await</span> self.session.execute(
+        select(self.model).where(self.model.id == id)
+    )
+    <span class="kw">return</span> result.scalar_one_or_none()
+
+<span class="kw">async def</span> <span class="fn">list</span>(
+    self, *, skip: <span class="cls">int</span> = <span class="num">0</span>, limit: <span class="cls">int</span> = <span class="num">100</span>
+) -> Sequence[ModelT]:
+    result = <span class="kw">await</span> self.session.execute(
+        select(self.model).offset(skip).limit(limit)
+    )
+    <span class="kw">return</span> result.scalars().all()
+
+<span class="kw">async def</span> <span class="fn">create</span>(self, **kwargs) -> ModelT:
+    obj = self.model(**kwargs)
+    self.session.add(obj)
+    <span class="kw">await</span> self.session.flush()  <span class="cm"># get ID without committing</span>
+    <span class="kw">await</span> self.session.refresh(obj)
+    <span class="kw">return</span> obj
+
+<span class="kw">async def</span> <span class="fn">delete</span>(self, obj: ModelT) -> <span class="cls">None</span>:
+    <span class="kw">await</span> self.session.delete(obj)
+
+<span class="kw">async def</span> <span class="fn">count</span>(self) -> <span class="cls">int</span>:
+    result = <span class="kw">await</span> self.session.execute(
+        select(func.count()).select_from(self.model)
+    )
+    <span class="kw">return</span> result.scalar_one()
+```
+
+</pre>
+        </div>
+      </div>
+
+```
+  <!-- HEX TAB -->
+  <div class="tab-panel" id="tab-hex">
+    <div class="code-block" style="margin: 0; border: none; border-radius: 0; border-top: 1px solid var(--border);">
+      <div class="code-header">
+        <span class="code-filename">src/application/ports/user_repository.py  +  src/adapters/outbound/persistence/user_repo.py</span>
+        <span class="code-lang">Python</span>
+      </div>
+      <pre><span class="cm"># ─── PORT: The abstract contract (pure Python, no deps) ───────────────
+```
+
+# Lives in application layer. Domain doesn’t import SQLAlchemy.
+
+</span>
+<span class="kw">from</span> typing <span class="kw">import</span> Protocol, runtime_checkable
+<span class="kw">from</span> uuid <span class="kw">import</span> UUID
+
+<span class="kw">from</span> src.domain.user.aggregate <span class="kw">import</span> User
+
+<span class="dec">@runtime_checkable</span>
+<span class="kw">class</span> <span class="cls">UserRepositoryPort</span>(Protocol):
+<span class="kw">async def</span> <span class="fn">get_by_id</span>(self, user_id: UUID) -> User | <span class="cls">None</span>: …
+<span class="kw">async def</span> <span class="fn">get_by_email</span>(self, email: <span class="cls">str</span>) -> User | <span class="cls">None</span>: …
+<span class="kw">async def</span> <span class="fn">save</span>(self, user: User) -> User: …
+<span class="kw">async def</span> <span class="fn">delete</span>(self, user_id: UUID) -> <span class="cls">None</span>: …
+
+<span class="cm"># ─── USE CASE: depends only on the Port ───────────────────────────────</span>
+<span class="kw">from</span> dataclasses <span class="kw">import</span> dataclass
+
+<span class="dec">@dataclass</span>
+<span class="kw">class</span> <span class="cls">CreateUserCommand</span>:
+email: <span class="cls">str</span>
+name: <span class="cls">str</span>
+password_plain: <span class="cls">str</span>
+
+<span class="kw">class</span> <span class="cls">CreateUserHandler</span>:
+<span class="kw">def</span> <span class="fn">**init**</span>(self, user_repo: <span class="cls">UserRepositoryPort</span>):
+self._repo = user_repo  <span class="cm"># injected — no SQLAlchemy knowledge here</span>
+
+```
+<span class="kw">async def</span> <span class="fn">handle</span>(self, cmd: <span class="cls">CreateUserCommand</span>) -> User:
+    existing = <span class="kw">await</span> self._repo.get_by_email(cmd.email)
+    <span class="kw">if</span> existing:
+        <span class="kw">raise</span> <span class="cls">ValueError</span>(<span class="str">"Email already registered"</span>)
+    user = User.create(email=cmd.email, name=cmd.name, password_plain=cmd.password_plain)
+    <span class="kw">return await</span> self._repo.save(user)
+```
+
+<span class="cm"># ─── ADAPTER: The SQLAlchemy implementation (outbound) ────────────────</span>
+<span class="kw">from</span> sqlalchemy.ext.asyncio <span class="kw">import</span> AsyncSession
+<span class="kw">from</span> sqlalchemy <span class="kw">import</span> select
+<span class="kw">from</span> src.adapters.outbound.persistence.models <span class="kw">import</span> UserModel
+
+<span class="kw">class</span> <span class="cls">SqlAlchemyUserRepository</span>:
+<span class="str">””“Implements UserRepositoryPort using SQLAlchemy.”””</span>
+
+```
+<span class="kw">def</span> <span class="fn">__init__</span>(self, session: AsyncSession):
+    self._session = session
+
+<span class="kw">async def</span> <span class="fn">get_by_id</span>(self, user_id: UUID) -> User | <span class="cls">None</span>:
+    row = <span class="kw">await</span> self._session.get(UserModel, user_id)
+    <span class="kw">return</span> self._to_domain(row) <span class="kw">if</span> row <span class="kw">else None</span>
+
+<span class="kw">def</span> <span class="fn">_to_domain</span>(self, model: UserModel) -> User:
+    <span class="kw">return</span> User(id=model.id, email=model.email, name=model.name)
+
+<span class="cm"># FastAPI HTTP adapter wires: SqlAlchemyUserRepository → CreateUserHandler</span>
+<span class="cm"># Tests wire: InMemoryUserRepository → CreateUserHandler (no DB needed)</span></pre>
+    </div>
+  </div>
+
+</div>
+```
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- HEXAGONAL PREVIEW -->
+
+<section>
+  <div class="container">
+    <div class="section-label">// architecture</div>
+    <h2 class="section-title">The Hexagonal Architecture</h2>
+    <p style="color: var(--muted); max-width: 700px;">FastAPI stops being your application and becomes just one of many possible adapters. Your domain logic becomes completely framework-agnostic.</p>
+
+```
+<div class="hex-section">
+  <div style="text-align: center; margin-bottom: 2rem;">
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.1em; margin-bottom: 0.5rem;">THE DEPENDENCY RULE</div>
+    <div style="font-size: 1.1rem; color: var(--text);">
+      <span style="color: var(--accent2);">Adapters</span>
+      <span style="color: var(--muted); margin: 0 0.5rem;">→ depend on →</span>
+      <span style="color: var(--accent3);">Application</span>
+      <span style="color: var(--muted); margin: 0 0.5rem;">→ depend on →</span>
+      <span style="color: var(--accent);">Domain</span>
+    </div>
+    <div style="font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem;">Never reverse this arrow. Ever.</div>
+  </div>
+
+  <div class="hex-grid">
+    <div class="hex-cell">
+      <div class="hex-icon" style="color: var(--accent);">⬡</div>
+      <div class="hex-name" style="color: var(--accent);">Domain</div>
+      <div class="hex-desc">Aggregates, Value Objects, Domain Events. Pure Python.</div>
+    </div>
+    <div class="hex-cell">
+      <div class="hex-icon" style="color: var(--accent3);">⬡</div>
+      <div class="hex-name" style="color: var(--accent3);">Application</div>
+      <div class="hex-desc">Use Cases, Commands, Queries, Ports (Protocols).</div>
+    </div>
+    <div class="hex-cell">
+      <div class="hex-icon" style="color: var(--accent2);">⬡</div>
+      <div class="hex-name" style="color: var(--accent2);">FastAPI Adapter</div>
+      <div class="hex-desc">HTTP inbound adapter. Routes call use case handlers.</div>
+    </div>
+    <div class="hex-cell">
+      <div class="hex-icon" style="color: var(--accent2);">⬡</div>
+      <div class="hex-name" style="color: var(--accent2);">SQLAlchemy Adapter</div>
+      <div class="hex-desc">Outbound persistence adapter. Implements repository port.</div>
+    </div>
+    <div class="hex-cell">
+      <div class="hex-icon" style="color: var(--accent2);">⬡</div>
+      <div class="hex-name" style="color: var(--accent2);">Redis Adapter</div>
+      <div class="hex-desc">Outbound cache adapter. Implements cache port.</div>
+    </div>
+    <div class="hex-cell">
+      <div class="hex-icon" style="color: var(--accent2);">⬡</div>
+      <div class="hex-name" style="color: var(--accent2);">CLI Adapter</div>
+      <div class="hex-desc">Typer CLI — another inbound adapter, same use cases.</div>
+    </div>
+  </div>
+</div>
+```
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- pyproject.toml -->
+
+<section class="code-section">
+  <div class="container">
+    <div class="section-label">// tooling</div>
+    <h2 class="section-title">pyproject.toml — The Full Stack</h2>
+    <div class="code-block">
+      <div class="code-header">
+        <span class="code-filename">pyproject.toml</span>
+        <span class="code-lang">TOML</span>
+      </div>
+      <pre><span class="cm">[tool.poetry]</span>
+name = <span class="str">"my-api"</span>
+version = <span class="str">"0.1.0"</span>
+python = <span class="str">"^3.12"</span>
+
+<span class="cm">[tool.poetry.dependencies]</span>
+<span class="cm"># Core</span>
+fastapi = <span class="str">”^0.115”</span>
+uvicorn = <span class="str">{extras = [“standard”], version = “^0.32”}</span>
+uvloop = <span class="str">”^0.21”</span>            <span class="cm"># faster event loop</span>
+pydantic = <span class="str">”^2.10”</span>
+pydantic-settings = <span class="str">”^2.7”</span>
+
+<span class="cm"># Database</span>
+sqlalchemy = <span class="str">”^2.0”</span>
+asyncpg = <span class="str">”^0.30”</span>          <span class="cm"># async postgres driver</span>
+alembic = <span class="str">”^1.14”</span>
+
+<span class="cm"># Cache / Queue</span>
+redis = <span class="str">”^5.2”</span>             <span class="cm"># redis-py with async support</span>
+arq = <span class="str">”^0.26”</span>              <span class="cm"># async job queue</span>
+
+<span class="cm"># Auth</span>
+python-jose = <span class="str">{extras = [“cryptography”], version = “^3.3”}</span>
+passlib = <span class="str">{extras = [“bcrypt”], version = “^1.7”}</span>
+
+<span class="cm"># HTTP Client</span>
+httpx = <span class="str">”^0.28”</span>            <span class="cm"># async http client</span>
+
+<span class="cm"># Observability</span>
+structlog = <span class="str">”^24.4”</span>
+opentelemetry-sdk = <span class="str">”^1.28”</span>
+opentelemetry-instrumentation-fastapi = <span class="str">”^0.49”</span>
+
+<span class="cm">[tool.poetry.dev-dependencies]</span>
+pytest = <span class="str">”^8.3”</span>
+pytest-asyncio = <span class="str">”^0.24”</span>
+anyio = <span class="str">”^4.7”</span>
+testcontainers = <span class="str">”^4.8”</span>
+factory-boy = <span class="str">”^3.3”</span>
+ruff = <span class="str">”^0.8”</span>              <span class="cm"># linting + formatting</span>
+mypy = <span class="str">”^1.13”</span>
+
+<span class="cm">[tool.pytest.ini_options]</span>
+asyncio_mode = <span class="str">“auto”</span>      <span class="cm"># pytest-asyncio: all tests are async</span>
+testpaths = [<span class="str">“tests”</span>]
+
+<span class="cm">[tool.ruff.lint]</span>
+select = [<span class="str">“E”</span>, <span class="str">“F”</span>, <span class="str">“I”</span>, <span class="str">“UP”</span>, <span class="str">“B”</span>, <span class="str">“ASYNC”</span>]  <span class="cm"># ASYNC rules are key</span>
+
+<span class="cm">[tool.mypy]</span>
+strict = <span class="cls">true</span>
+plugins = [<span class="str">“pydantic.mypy”</span>]</pre>
+</div>
+
+```
+<div class="callout warning" style="margin-top: 2rem;">
+  <div class="callout-title">⚠ Common Async Mistakes to Avoid</div>
+  Never call <code style="font-family: JetBrains Mono, monospace; color: var(--accent)">time.sleep()</code> in async code — use <code style="font-family: JetBrains Mono, monospace; color: var(--accent)">await asyncio.sleep()</code>. Never use blocking I/O (requests, psycopg2) in async routes — it blocks the entire event loop. Use <code style="font-family: JetBrains Mono, monospace; color: var(--accent)">run_in_executor</code> for any unavoidable sync code. Don't create Tasks without awaiting them or storing references — they get garbage collected silently.
+</div>
+```
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="container">
+    <p>FastAPI Mastery Curriculum · <span class="accent">12 modules · 4 levels · Zero to God</span></p>
+    <p style="margin-top: 0.5rem; font-size: 0.65rem;">Phase 1 → 2 → 3 → 4 · Never skip a phase · The hexagonal architecture will make sense once you've felt its absence</p>
+  </div>
+</footer>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>
