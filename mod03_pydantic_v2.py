@@ -274,6 +274,41 @@ def demo_discriminated_unions():
     print(f"\n  Tree root={tree.value}, children={[c.value for c in tree.children]}")
 
 
+# let's make a specific use case of this:
+# from typing import Literal, Annotated, Union
+# from fastapi import FastAPI, Body
+# from pydantic import BaseModel, Field
+
+# app = FastAPI()
+
+# # 1. Define the specific blueprints
+# class EmailNotification(BaseModel):
+#     kind: Literal["email"]
+#     email_address: str
+#     subject: str
+
+# class SMSNotification(BaseModel):
+#     kind: Literal["sms"]
+#     phone_number: str
+#     body: str
+
+# # 2. Create the "Smart Router" (The Union)
+# Notification = Annotated[
+#     Union[EmailNotification, SMSNotification], 
+#     Field(discriminator="kind")
+# ]
+
+# # 3. Use it in a FastAPI path operation
+# @app.post("/send")
+# async def send_notification(notification: Notification):
+#     # Because of the discriminator, if kind == "email", 
+#     # FastAPI guarantees 'email_address' exists.
+#     if notification.kind == "email":
+#         return {"status": f"Sending email to {notification.email_address}"}
+    
+#     return {"status": f"Sending SMS to {notification.phone_number}"}
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # SECTION 5: model_config — strict, aliases, populate_by_name
 # ─────────────────────────────────────────────────────────────────────────────
